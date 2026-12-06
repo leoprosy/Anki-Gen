@@ -82,6 +82,19 @@ class AnalyticsRouteTests(unittest.TestCase):
         for private in ("private-course", "Secret", "Private learning", "Another"):
             self.assertNotIn(private, raw)
 
+    def test_tsv_export_keeps_tags(self):
+        project_id = self.create_project()
+        chunk_id = project_store.load_project(project_id)["prompts"][0]["id"]
+        payload = {"id": chunk_id, "response": "Q1\tA1\tdécouverte\nQ2\tA2"}
+        self.client.post(f"/api/save/{project_id}", json=payload)
+        response = self.client.get(f"/export.tsv/{project_id}")
+        text = response.get_data(as_text=True)
+        response.close()
+        self.assertIn("#tags column:4\n", text)
+        lines = text.splitlines()
+        self.assertTrue(any(l.endswith("\tA1\tdécouverte") for l in lines))
+        self.assertTrue(any(l.endswith("\tA2\t") for l in lines))
+
     def test_settings_enable_and_withdraw_consent(self):
         self.client.get("/")
         self.assertFalse(self.analytics.state_file.exists())

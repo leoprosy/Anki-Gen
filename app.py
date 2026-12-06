@@ -151,7 +151,7 @@ def tsv_bytes(rows) -> bytes:
         buf.write(line + "\n")
     writer = csv.writer(buf, delimiter="\t", quoting=csv.QUOTE_MINIMAL)
     for row in rows:
-        writer.writerow(row)
+        writer.writerow([*row, ""][:4])  # les cartes de frise n'ont pas d'étiquettes
     return buf.getvalue().encode("utf-8")
 
 
@@ -486,7 +486,7 @@ def export_tsv(project_id):
     project = require_project(project_id)
     only_done = request.args.get("only_done") == "1"
 
-    rows, report = export_rows(project, only_done=only_done)
+    rows, report = export_rows(project, only_done=only_done, with_tags=True)
     # « Inclure les cartes des frises liées » : désactivé par défaut (§10.4).
     if request.args.get("timelines") == "1":
         for timeline_rows, _, _ in _linked_timeline_exports(project_id, render_media=False):
@@ -511,7 +511,7 @@ def export_zip(project_id):
     project = require_project(project_id)
     only_done = request.args.get("only_done") == "1"
 
-    rows, report = export_rows(project, only_done=only_done)
+    rows, report = export_rows(project, only_done=only_done, with_tags=True)
     media_dir = MEDIA_DIR / project_id
     media = [(media_dir, name) for name in report["media"]]
     if request.args.get("timelines") == "1":

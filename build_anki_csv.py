@@ -26,6 +26,7 @@ ANKI_HEADER_LINES = [
     "#separator:tab",
     "#html:true",
     "#deck column:1",
+    "#tags column:4",
 ]
 
 

@@ -127,7 +127,7 @@ class TestExports(CardsTestCase):
         header, rows = tsv_rows(response.data)
         self.assertEqual(header, ANKI_HEADER_LINES)
         self.assertEqual(len(rows), len(body["cards"]) - 1)
-        self.assertTrue(all(len(row) == 3 and row[0] == body["deck"] for row in rows))
+        self.assertTrue(all(len(row) == 4 and row[0] == body["deck"] for row in rows))
         self.assertNotIn(body["cards"][0]["front"], [row[1] for row in rows])
         filename = "la-dynamique-de-la-mondialisation-economique-cards.tsv"
         self.assertIn(filename, response.headers["Content-Disposition"])
@@ -182,13 +182,13 @@ class TestProjectExport(CardsTestCase):
 
     def test_off_by_default(self):
         _, rows = tsv_rows(self.client.get(f"/export.tsv/{PROJECT_ID}").data)
-        self.assertEqual(rows, [["ESH::CH1", "Question", "Réponse"]])
+        self.assertEqual(rows, [["ESH::CH1", "Question", "Réponse", ""]])
         report = self.client.get(f"/api/export/report/{PROJECT_ID}").get_json()
         self.assertEqual((report["cards"], report["media"]), (1, []))
 
     def test_included_on_request(self):
         _, rows = tsv_rows(self.client.get(f"/export.tsv/{PROJECT_ID}?timelines=1").data)
-        self.assertEqual(rows[0], ["ESH::CH1", "Question", "Réponse"])
+        self.assertEqual(rows[0], ["ESH::CH1", "Question", "Réponse", ""])
         self.assertTrue(all(row[0] == "ESH::CH1::Chronologie" for row in rows[1:]))
         self.assertGreater(len(rows), 20)
         report = self.client.get(f"/api/export/report/{PROJECT_ID}?timelines=1").get_json()
